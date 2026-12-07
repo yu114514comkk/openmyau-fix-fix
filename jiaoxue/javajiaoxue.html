@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Java 入门教程 · 零基础版</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161b22; --border:#30363d;
+    --text:#e6edf3; --muted:#8b949e;
+    --accent:#58a6ff; --green:#3fb950; --red:#f85149; --yellow:#d29922; --purple:#bc8cff;
+    --code-bg:#010409;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:"Segoe UI","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+    line-height:1.75;font-size:15.5px}
+  header{padding:44px 24px 30px;text-align:center;
+    background:radial-gradient(1200px 400px at 50% -100px,#1f6feb33,transparent);
+    border-bottom:1px solid var(--border)}
+  header h1{margin:0 0 8px;font-size:28px}
+  header p{margin:0;color:var(--muted);font-size:14.5px}
+  main{max-width:960px;margin:0 auto;padding:32px 24px 70px}
+  section{background:var(--panel);border:1px solid var(--border);border-radius:10px;
+    padding:24px 26px;margin-bottom:24px}
+  h2{margin:0 0 14px;font-size:20px;border-left:4px solid var(--accent);padding-left:12px}
+  h3{margin:22px 0 8px;font-size:16px;color:var(--accent)}
+  p{margin:9px 0}
+  code{font-family:Consolas,"Cascadia Code",monospace;background:#21262d;
+    padding:2px 6px;border-radius:5px;font-size:13px}
+  pre{background:var(--code-bg);border:1px solid var(--border);border-radius:8px;
+    padding:14px 16px;overflow-x:auto;line-height:1.6;margin:12px 0}
+  pre code{background:none;padding:0;color:#d8dee5;font-size:12.5px}
+  .k{color:var(--purple)} .s{color:#a5d6ff} .c{color:#7d8590}
+  .t{color:var(--accent)} .n{color:#79c0ff}
+  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13.5px}
+  th,td{border:1px solid var(--border);padding:8px 11px;text-align:left;vertical-align:top}
+  th{background:#1c2128;color:var(--muted);font-weight:600}
+  td code{font-size:12px}
+  .warn{background:#d2992215;border:1px solid #d2992255;border-left:4px solid var(--yellow);
+    border-radius:8px;padding:11px 15px;margin:14px 0;font-size:14px}
+  .ok{background:#3fb95012;border:1px solid #3fb95044;border-left:4px solid var(--green);
+    border-radius:8px;padding:11px 15px;margin:14px 0;font-size:14px}
+  .tag{display:inline-block;background:#1f6feb22;color:var(--accent);
+    border:1px solid #1f6feb55;border-radius:20px;padding:1px 10px;font-size:12px;margin-right:5px}
+  footer{text-align:center;color:var(--muted);font-size:13px;padding:16px 0 40px}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Java 入门教程（零基础版）</h1>
+  <p>写给完全没写过 Java、但想学会改这个 Minecraft 客户端的你</p>
+</header>
+
+<main>
+
+<section>
+  <h2>0. 写在最前面：Java 到底是什么</h2>
+  <p>Java 是一种<b>编译型</b>语言。你写的代码（<code>.java</code>）不能直接运行，要先经过 <b>javac 编译器</b>翻译成 <code>.class</code>（字节码），再交给 <b>JVM（Java 虚拟机）</b>运行。</p>
+  <div class="flow" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0">
+    <span class="tag">你写的</span><code>Hello.java</code> →
+    <span class="tag">javac 编译</span><code>Hello.class</code> →
+    <span class="tag">JVM 运行</span><code>输出结果</code>
+  </div>
+  <p>本项目的特别之处：它不是一个普通 Java 程序，而是<b>跑在 Minecraft 里的模组</b>。所以你的代码会变成游戏的一部分。</p>
+  <div class="warn">⚠️ 本客户端用的是 <b>Java 8</b>（不是 11/17/21）。写代码时请避开 Java 11 之后才有的语法，比如 <code>var</code>、<code>String.isBlank()</code>——这些在本项目<b>会编译报错</b>。</div>
+</section>
+
+<section>
+  <h2>1. 第一个程序：Hello World</h2>
+<pre><code><span class="k">public class</span> <span class="t">Hello</span> {
+    <span class="k">public static void</span> main(String[] args) {
+        System.out.println(<span class="s">"Hello, Minecraft!"</span>);
+    }
+}</code></pre>
+  <p>逐行拆解：</p>
+  <table>
+    <tr><th>片段</th><th>含义</th></tr>
+    <tr><td><code>public class Hello</code></td><td>定义一个类，名叫 <code>Hello</code>。文件名必须叫 <code>Hello.java</code></td></tr>
+    <tr><td><code>public static void main(String[] args)</code></td><td>程序的入口。所有 Java 程序都从 <code>main</code> 开始</td></tr>
+    <tr><td><code>System.out.println(...)</code></td><td>打印一行文字。以后想调试就靠它</td></tr>
+    <tr><td><code>;</code></td><td>一句话的结束符。<b>忘写分号是最常见的编译错误</b></td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>2. 变量与数据类型</h2>
+  <p>变量 = 一个有名字的盒子，用来存数据。Java 是<b>强类型</b>语言：<b>先声明类型，再放数据</b>。</p>
+<pre><code><span class="k">int</span> hp = <span class="n">20</span>;              <span class="c">// 整数</span>
+<span class="k">double</span> x = <span class="n">1.5</span>;          <span class="c">// 小数</span>
+<span class="k">float</span> speed = <span class="n">1.0F</span>;        <span class="c">// 小数（单精度），注意结尾的 F</span>
+<span class="k">boolean</span> on = <span class="k">true</span>;       <span class="c">// 布尔：true / false</span>
+<span class="k">char</span> c = <span class="s">'A'</span>;             <span class="c">// 单个字符，用单引号</span>
+String name = <span class="s">"yu"</span>;      <span class="c">// 字符串，用双引号</span></code></pre>
+
+  <h3>类型转换注意</h3>
+<pre><code><span class="k">int</span> a = <span class="n">10</span>;
+<span class="k">double</span> b = a;       <span class="c">// 小盒→大盒，自动，没问题</span>
+<span class="k">int</span> c = (<span class="k">int</span>) b;    <span class="c">// 大盒→小盒，要强转 (int)，小数会被砍掉</span>
+
+<span class="k">int</span> r = <span class="n">5</span> / <span class="n">2</span>;       <span class="c">// 注意！整数除整数=整数，结果是 2，不是 2.5</span>
+<span class="k">double</span> r2 = <span class="n">5.0</span> / <span class="n">2</span>;  <span class="c">// 有一个是小数，结果就是 2.5</span></code></pre>
+</section>
+
+<section>
+  <h2>3. 条件判断：if / else</h2>
+<pre><code><span class="k">if</span> (hp <= <span class="n">0</span>) {
+    System.out.println(<span class="s">"你死了"</span>);
+} <span class="k">else if</span> (hp < <span class="n">10</span>) {
+    System.out.println(<span class="s">"残血了"</span>);
+} <span class="k">else</span> {
+    System.out.println(<span class="s">"没事"</span>);
+}</code></pre>
+  <p>比较运算符：<code>==</code> 相等、<code>!=</code> 不等、<code>&lt;</code> <code>&gt;</code> <code>&lt;=</code> <code>&gt;=</code>。</p>
+  <div class="warn">⚠️ <b>字符串比较千万别用 <code>==</code></b>！它比较的是"是不是同一个对象"，不是内容。字符串要用 <code>.equals()</code>：
+  <code>if (name.equals("yu"))</code>。这是新手第一大坑。</div>
+</section>
+
+<section>
+  <h2>4. 循环：for / while</h2>
+<pre><code><span class="c">// for：知道要循环几次时用。 初始值; 条件; 每次变化</span>
+<span class="k">for</span> (<span class="k">int</span> i = <span class="n">0</span>; i &lt; <span class="n">5</span>; i++) {
+    System.out.println(i);   <span class="c">// 打印 0 1 2 3 4</span>
+}
+
+<span class="c">// while：不知道几次，只知道"什么时候停"时用</span>
+<span class="k">while</span> (hp &gt; <span class="n">0</span>) {
+    hurt();
+    hp--;                    <span class="c">// hp = hp - 1</span>
+}</code></pre>
+</section>
+
+<section>
+  <h2>5. 数组</h2>
+<pre><code><span class="k">int</span>[] scores = <span class="k">new int</span>[<span class="n">3</span>];   <span class="c">// 长度3的数组，默认值0</span>
+scores[<span class="n">0</span>] = <span class="n">100</span>;                  <span class="c">// 下标从 0 开始！</span>
+System.out.println(scores[<span class="n">0</span>]);  <span class="c">// 100</span>
+System.out.println(scores.length);   <span class="c">// 3（注意：length 没有括号）</span>
+
+String[] names = {<span class="s">"a"</span>, <span class="s">"b"</span>, <span class="s">"c"</span>};   <span class="c">// 直接初始化</span></code></pre>
+</section>
+
+<section>
+  <h2>6. 方法（函数）</h2>
+  <p>方法 = 一段可重复使用的代码。<b>声明顺序：修饰符 返回值类型 名字(参数) { 函数体 }</b></p>
+<pre><code><span class="k">public int</span> add(<span class="k">int</span> a, <span class="k">int</span> b) {   <span class="c">// 接收两个 int，返回 int</span>
+    <span class="k">return</span> a + b;              <span class="c">// return 把结果交出去</span>
+}
+
+<span class="k">public void</span> printIt(String msg) {  <span class="c">// void = 不返回任何东西</span>
+    System.out.println(msg);
+    <span class="c">// void 方法可以没有 return</span>
+}</code></pre>
+  <div class="ok">✅ 本项目的模块里到处是方法，比如 <code>onEnabled()</code>、<code>getSuffix()</code>。你现在应该能看懂它们的签名了。</div>
+</section>
+
+<section>
+  <h2>7. 面向对象：类与对象</h2>
+  <p>这是 Java 的<b>灵魂</b>。类（class）= 图纸；对象（object）= 用图纸造出来的实物。<code>new</code> 就是"造一个"。类里有<b>字段</b>（数据）和<b>方法</b>（行为）。</p>
+<pre><code><span class="k">public class</span> <span class="t">Player</span> {
+    <span class="c">// 字段：每个对象自己的一份数据</span>
+    <span class="k">private</span> String name;
+    <span class="k">private int</span> hp;
+
+    <span class="c">// 构造器：new 的时候自动执行，用来初始化</span>
+    <span class="k">public</span> <span class="t">Player</span>(String name, <span class="k">int</span> hp) {
+        <span class="k">this</span>.name = name;    <span class="c">// this. 表示"当前这个对象"，用于区分参数和字段</span>
+        <span class="k">this</span>.hp = hp;
+    }
+
+    <span class="k">public void</span> takeDamage(<span class="k">int</span> dmg) {
+        <span class="k">this</span>.hp -= dmg;
+    }
+
+    <span class="k">public int</span> getHp() { <span class="k">return this</span>.hp; }
+}</code></pre>
+
+  <p>使用它：</p>
+<pre><code><span class="t">Player</span> p = <span class="k">new</span> <span class="t">Player</span>(<span class="s">"yu"</span>, <span class="n">20</span>);   <span class="c">// 造一个对象</span>
+p.takeDamage(<span class="n">5</span>);
+System.out.println(p.getHp());   <span class="c">// 15</span></code></pre>
+
+  <h3>继承（extends）：子类拥有父类的一切，还能扩展</h3>
+<pre><code><span class="k">public class</span> <span class="t">Module</span> {   <span class="c">// 父类</span>
+    <span class="k">public void</span> onEnabled() { }   <span class="c">// 空实现，子类可以覆盖</span>
+}
+
+<span class="k">public class</span> <span class="t">FreeLook</span> <span class="k">extends</span> <span class="t">Module</span> {   <span class="c">// 子类</span>
+    <span class="k">@Override</span>                    <span class="c">// 表示"覆盖父类的方法"</span>
+    <span class="k">public void</span> onEnabled() {
+        <span class="c">// 这里写 FreeLook 自己的逻辑</span>
+    }
+}</code></pre>
+  <p>看懂这个，你就看懂了本项目 <code>FreeLook extends Module</code> 是怎么来的。</p>
+</section>
+
+<section>
+  <h2>8. 接口（interface）</h2>
+  <p>接口 = 一份"契约"，只规定<b>必须有什么方法</b>，不管怎么实现。用 <code>implements</code> 实现。</p>
+<pre><code><span class="k">public interface</span> <span class="t">CanAttack</span> {
+    <span class="k">void</span> attack();   <span class="c">// 只有签名，没有函数体</span>
+}
+
+<span class="k">public class</span> <span class="t">Sword</span> <span class="k">implements</span> <span class="t">CanAttack</span> {
+    <span class="k">@Override</span>
+    <span class="k">public void</span> attack() { System.out.println(<span class="s">"砍"</span>); }
+}</code></pre>
+</section>
+
+<section>
+  <h2>9. 静态（static）</h2>
+  <p><code>static</code> = 属于<b>类</b>而不是对象，不需要 <code>new</code> 就能用。常量、工具方法常用。</p>
+<pre><code><span class="k">public static final</span> <span class="k">int</span> MAX_HP = <span class="n">20</span>;   <span class="c">// final = 不可改，常量</span>
+<span class="k">public static void</span> log(String s) { System.out.println(s); }
+
+<span class="c">// 直接用类名调：</span>
+<span class="t">Player</span>.MAX_HP;
+<span class="t">Player</span>.log(<span class="s">"hi"</span>);</code></pre>
+  <p>本项目 <code>Minecraft.getMinecraft()</code> 就是静态方法，<code>mc.thePlayer</code> 就是静态字段。</p>
+</section>
+
+<section>
+  <h2>10. 集合：List / Map</h2>
+  <p>数组长度固定，集合能自动增长。项目里到处是它们。</p>
+<pre><code><span class="k">import</span> java.util.*;
+
+<span class="t">List</span>&lt;<span class="t">String</span>&gt; names = <span class="k">new</span> <span class="t">ArrayList</span>&lt;&gt;();   <span class="c">// 列表，有序</span>
+names.add(<span class="s">"yu"</span>);
+names.add(<span class="s">"ksyz"</span>);
+System.out.println(names.get(<span class="n">0</span>));   <span class="c">// yu</span>
+
+<span class="t">Map</span>&lt;<span class="t">String</span>, <span class="k">Integer</span>&gt; scores = <span class="k">new</span> <span class="t">HashMap</span>&lt;&gt;();   <span class="c">// 键值对</span>
+scores.put(<span class="s">"yu"</span>, <span class="n">100</span>);
+System.out.println(scores.get(<span class="s">"yu"</span>));   <span class="c">// 100</span></code></pre>
+  <div class="warn">⚠️ 集合里不能放基本类型（<code>int</code> 不行），要用包装类 <code>Integer</code>、<code>Float</code>、<code>Boolean</code>。本项目属性就是这么设计的：<code>Property&lt;Float&gt;</code>。</div>
+</section>
+
+<section>
+  <h2>11. Lambda（箭头函数）</h2>
+  <p>Java 8 引入。当需要"传一段行为"时，用 <code>-&gt;</code> 代替匿名类，超简洁。</p>
+<pre><code><span class="c">// 普通写法</span>
+<span class="t">Supplier</span>&lt;<span class="t">String</span>&gt; s1 = <span class="k">new</span> <span class="t">Supplier</span>&lt;<span class="t">String</span>&gt;() {
+    <span class="k">public</span> <span class="t">String</span> get() { <span class="k">return</span> <span class="s">"hi"</span>; }
+};
+
+<span class="c">// Lambda 写法：参数 -> 返回值</span>
+<span class="t">Supplier</span>&lt;<span class="t">String</span>&gt; s2 = () -> <span class="s">"hi"</span>;</code></pre>
+  <p>本项目的 <code>orElseThrow(() -&gt; new RuntimeException(...))</code> 就是 Lambda——你现在能读懂了。</p>
+</section>
+
+<section>
+  <h2>12. 异常处理：try / catch</h2>
+  <p>可能出错的代码包在 <code>try</code> 里，出错时 <code>catch</code> 接手，不崩溃。</p>
+<pre><code><span class="k">try</span> {
+    <span class="t">HttpResponse</span> res = client.execute(request);   <span class="c">// 可能抛异常</span>
+} <span class="k">catch</span> (<span class="t">IOException</span> e) {
+    System.out.println(<span class="s">"网络错误："</span> + e.getMessage());
+}</code></pre>
+  <p>本项目 <code>MicrosoftAuth</code> 里的 <code>catch (Throwable e) { throw new CompletionException(...); }</code> 就是这个模式——记住你之前踩过的坑：<code>catch (Exception)</code> 捕获不了 <code>Throwable</code>。</p>
+</section>
+
+<section>
+  <h2>13. 读懂一个真实模块：FreeLook 的骨架</h2>
+  <p>把前面学的一起用起来，逐行读本项目的 <code>FreeLook.java</code>：</p>
+<pre><code><span class="k">public class</span> <span class="t">FreeLook</span> <span class="k">extends</span> <span class="t">Module</span> {        <span class="c">// ① 继承 Module（父类）</span>
+    <span class="k">private static final</span> <span class="t">Minecraft</span> mc = <span class="t">Minecraft</span>.getMinecraft();  <span class="c">// ② static 字段</span>
+
+    <span class="k">public final</span> <span class="t">ModeProperty</span> mode =
+            <span class="k">new</span> <span class="t">ModeProperty</span>(<span class="s">"Mode"</span>, <span class="n">0</span>, <span class="k">new String</span>[]{<span class="s">"TOGGLE"</span>, <span class="s">"HOLD"</span>});  <span class="c">// ③ 属性字段</span>
+
+    <span class="k">private</span> <span class="k">float</span> savedYaw;   <span class="c">// ④ 私有字段</span>
+
+    <span class="k">public</span> <span class="t">FreeLook</span>() {              <span class="c">// ⑤ 构造器：new 时执行</span>
+        <span class="k">super</span>(<span class="s">"FreeLook"</span>, <span class="k">false</span>);   <span class="c">// 调父类构造器，给名字</span>
+    }
+
+    <span class="k">@Override</span>                       <span class="c">// ⑥ 覆盖父类方法</span>
+    <span class="k">public void</span> onEnabled() {
+        <span class="k">this</span>.savedYaw = mc.thePlayer.rotationYaw;   <span class="c">// ⑦ 用 this 访问字段</span>
+    }
+
+    <span class="k">@EventTarget</span>                    <span class="c">// ⑧ 注解：标记这是一个事件回调</span>
+    <span class="k">public void</span> onPostUpdate(<span class="t">UpdateEvent</span> event) {
+        <span class="k">if</span> (event.getType() != <span class="t">EventType</span>.POST) <span class="k">return</span>;   <span class="c">// ⑨ if 提前返回</span>
+        mc.thePlayer.rotationYawHead = <span class="k">this</span>.savedYaw;
+    }
+}</code></pre>
+  <p>这 9 个标记，每一个你都能在前 12 节找到对应概念。学会它，你就入门了。</p>
+</section>
+
+<section>
+  <h2>14. 怎么查错（必看）</h2>
+  <table>
+    <tr><th>报错长这样</th><th>通常原因</th></tr>
+    <tr><td><code>';' expected</code></td><td>分号漏了</td></tr>
+    <tr><td><code>cannot find symbol: variable xxx</code></td><td>变量/字段名拼错了</td></tr>
+    <tr><td><code>cannot find symbol: method xxx</code></td><td>方法名拼错，或参数类型不对</td></tr>
+    <tr><td><code>incompatible types: possible lossy conversion</code></td><td>类型转换有问题，多半忘了强转</td></tr>
+    <tr><td><code>is never thrown</code></td><td>catch 了一个根本不会抛的异常（死代码）</td></tr>
+    <tr><td><code>unreported exception</code></td><td>调用的方法会抛异常，但没 catch 也没声明</td></tr>
+    <tr><td><code>illegal start of expression</code></td><td>语法错误，多半是括号/花括号没配对</td></tr>
+  </table>
+  <div class="ok">✅ <b>报错信息里最重要的永远是那个行号</b>（比如 <code>FreeLook.java:23: error: ...</code>）。从行号往上找，80% 的错是拼写和分号。</div>
+</section>
+
+<section>
+  <h2>15. 下一步</h2>
+  <ol>
+    <li>看完这篇，去读 <code>jiaoxue/index.html</code>（模块开发教程），那里讲怎么把 Java 变成真正的客户端模块。</li>
+    <li>打开项目里的 <code>FreeLook.java</code>，对照第 13 节自己读一遍。</li>
+    <li>试着改一个数字（比如把 <code>thirdPersonView = 1</code> 改成 <code>2</code>），重新构建，感受"改代码→打包→进游戏"的闭环。</li>
+  </ol>
+</section>
+
+</main>
+
+<footer>Java 入门教程 · 面向 Myau 客户端 · 零基础版</footer>
+</body>
+</html>
