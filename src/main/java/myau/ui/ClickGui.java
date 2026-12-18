@@ -65,6 +65,7 @@ public class ClickGui extends GuiScreen {
         movementModules.add(Myau.moduleManager.getModule(NoJumpDelay.class));
         movementModules.add(Myau.moduleManager.getModule(AntiVoid.class));
         movementModules.add(Myau.moduleManager.getModule(Stasis.class));
+        movementModules.add(Myau.moduleManager.getModule(Telly.class));
 
         List<Module> renderModules = new ArrayList<>();
         renderModules.add(Myau.moduleManager.getModule(Animations.class));

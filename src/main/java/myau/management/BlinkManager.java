@@ -28,14 +28,17 @@ public class BlinkManager {
     public Deque<Packet<?>> blinkedPackets = new ConcurrentLinkedDeque<>();
 
     public boolean offerPacket(Packet<?> packet) {
-        if (this.blinkModule == BlinkModules.NONE || packet instanceof C00PacketKeepAlive || packet instanceof C01PacketChatMessage) {
+        if (!this.blinking || this.blinkModule == BlinkModules.NONE) {
             return false;
-        } else if (this.blinkedPackets.isEmpty() && packet instanceof C0FPacketConfirmTransaction) {
-            return false;
-        } else {
-            this.blinkedPackets.offer(packet);
-            return true;
         }
+        if (packet instanceof C00PacketKeepAlive || packet instanceof C01PacketChatMessage) {
+            return false;
+        }
+        if (this.blinkedPackets.isEmpty() && packet instanceof C0FPacketConfirmTransaction) {
+            return false;
+        }
+        this.blinkedPackets.offer(packet);
+        return true;
     }
 
     public boolean setBlinkState(boolean state, BlinkModules module) {
@@ -43,21 +46,34 @@ public class BlinkManager {
             return false;
         }
         if (state) {
+            // Taking ownership. If a different module is already blinking we let the
+            // caller decide (it must release first) instead of silently double-owning.
             this.blinkModule = module;
             this.blinking = true;
-        } else {
-            if(blinkModule != module){
-                return false;
-            }
-            this.blinking = false;
-            if (Minecraft.getMinecraft().getNetHandler() != null && this.blinkedPackets.isEmpty()) {
-                return true;
-            }
-            for (Packet<?> blinkedPacket : blinkedPackets) {
-                PacketUtil.sendPacketNoEvent(blinkedPacket);
-            }
+            return true;
+        }
+        // Releasing. Only the current owner may release, but also allow release when
+        // the manager is already idle so callers cannot get stuck returning false.
+        if (this.blinkModule != module) {
+            return this.blinkModule == BlinkModules.NONE;
+        }
+
+        // Detach ownership BEFORE flushing so re-entrant packets sent by the flush
+        // (sendPacketNoEvent -> NetworkManager) are not re-captured into the queue.
+        this.blinking = false;
+        this.blinkModule = BlinkModules.NONE;
+
+        if (Minecraft.getMinecraft().getNetHandler() == null || this.blinkedPackets.isEmpty()) {
             this.blinkedPackets.clear();
-            this.blinkModule = BlinkModules.NONE;
+            return true;
+        }
+
+        Packet<?> blinkedPacket;
+        java.util.List<Packet<?>> pending = new java.util.ArrayList<>(this.blinkedPackets);
+        this.blinkedPackets.clear();
+        for (int i = 0; i < pending.size(); i++) {
+            blinkedPacket = pending.get(i);
+            PacketUtil.sendPacketNoEvent(blinkedPacket);
         }
         return true;
     }
@@ -88,7 +104,7 @@ public class BlinkManager {
     @EventTarget
     public void onTick(TickEvent event) {
         if (event.getType() == EventType.POST) {
-            if (mc.thePlayer.isDead) {
+            if (mc.thePlayer == null || mc.thePlayer.isDead) {
                 this.setBlinkState(false, this.blinkModule);
             }
         }

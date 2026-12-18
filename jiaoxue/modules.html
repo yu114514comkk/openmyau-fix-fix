@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Myau 模块功能手册 · 78 个模块全解</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161b22; --panel2:#1c2128; --border:#30363d;
+    --text:#e6edf3; --muted:#8b949e;
+    --accent:#58a6ff; --green:#3fb950; --red:#f85149; --yellow:#d29922; --purple:#bc8cff;
+    --code-bg:#010409;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:"Segoe UI","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+    line-height:1.75; font-size:15.5px;
+  }
+  header{
+    padding:48px 24px 32px; text-align:center;
+    background:radial-gradient(1200px 400px at 50% -100px,#1f6feb33,transparent);
+    border-bottom:1px solid var(--border);
+  }
+  header h1{margin:0 0 10px;font-size:30px;letter-spacing:.5px}
+  header p{margin:0;color:var(--muted);font-size:15px}
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 24px 90px}
+
+  /* ---------- 顶部工具条 ---------- */
+  .toolbar{
+    position:sticky; top:0; z-index:50;
+    background:#0d1117ee; backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border);
+    padding:14px 24px; margin:0 -24px 26px;
+  }
+  .toolbar-inner{max-width:1180px;margin:0 auto;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+  #search{
+    flex:1 1 260px; min-width:200px;
+    background:var(--panel); border:1px solid var(--border); border-radius:8px;
+    color:var(--text); padding:9px 14px; font-size:14.5px; outline:none;
+    font-family:inherit;
+  }
+  #search:focus{border-color:var(--accent); box-shadow:0 0 0 3px #58a6ff22}
+  .filters{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{
+    background:var(--panel); border:1px solid var(--border); border-radius:20px;
+    color:var(--muted); padding:6px 15px; font-size:13.5px; cursor:pointer;
+    user-select:none; transition:all .15s;
+  }
+  .chip:hover{border-color:var(--accent);color:var(--text)}
+  .chip.active{background:#1f6feb; border-color:#1f6feb; color:#fff; font-weight:600}
+  #count{color:var(--muted);font-size:13.5px;white-space:nowrap}
+
+  /* ---------- 分类 ---------- */
+  .cat-title{
+    display:flex; align-items:center; gap:12px;
+    margin:38px 0 18px; font-size:22px;
+  }
+  .cat-title .dot{width:11px;height:11px;border-radius:50%}
+  .c-combat{background:#f85149;box-shadow:0 0 14px #f8514988}
+  .c-movement{background:#3fb950;box-shadow:0 0 14px #3fb95088}
+  .c-render{background:#58a6ff;box-shadow:0 0 14px #58a6ff88}
+  .c-player{background:#d29922;box-shadow:0 0 14px #d2992288}
+  .c-misc{background:#bc8cff;box-shadow:0 0 14px #bc8cff88}
+  .cat-title small{color:var(--muted);font-size:13.5px;font-weight:400;margin-left:4px}
+
+  /* ---------- 卡片 ---------- */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}
+  .card{
+    background:var(--panel); border:1px solid var(--border); border-radius:10px;
+    padding:18px 20px; transition:border-color .15s, transform .15s;
+    display:flex; flex-direction:column;
+  }
+  .card:hover{border-color:#58a6ff66; transform:translateY(-2px)}
+  .card-head{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+  .card-head h3{margin:0;font-size:16.5px;color:var(--accent);letter-spacing:.3px}
+  .badge{
+    font-size:11.5px;padding:2px 8px;border-radius:20px;
+    border:1px solid; font-weight:600; letter-spacing:.3px;
+  }
+  .b-on{color:var(--green);border-color:#3fb95055;background:#3fb95014}
+  .b-off{color:var(--muted);border-color:#30363d;background:#8b949e14}
+  .b-hidden{color:var(--purple);border-color:#bc8cff55;background:#bc8cff14}
+  .desc{margin:0 0 12px;font-size:14.5px;color:#c9d1d9;flex:1}
+  .desc b{color:#fff}
+  .opts{display:flex;flex-wrap:wrap;gap:5px;margin-top:auto}
+  .opt{
+    font-family:"Cascadia Code",Consolas,"JetBrains Mono",monospace;
+    font-size:11.5px; background:#21262d; color:#9fb0c0;
+    border:1px solid #30363d; border-radius:5px; padding:2px 7px;
+  }
+  .tip{
+    margin-top:12px; padding-top:11px; border-top:1px dashed #30363d;
+    font-size:13px; color:var(--yellow);
+  }
+  .tip::before{content:"⚠ "; font-weight:700}
+
+  /* ---------- 杂项 ---------- */
+  .legend{
+    background:var(--panel); border:1px solid var(--border); border-radius:10px;
+    padding:20px 24px; margin-bottom:10px; font-size:14.5px;
+  }
+  .legend h2{margin:0 0 12px;font-size:19px;border-left:4px solid var(--accent);padding-left:12px}
+  .legend ul{margin:8px 0;padding-left:22px}
+  .legend li{margin:5px 0}
+  code{
+    font-family:"Cascadia Code",Consolas,"JetBrains Mono",monospace;
+    background:#21262d; padding:2px 6px; border-radius:5px; font-size:13.5px; color:#a5d6ff;
+  }
+  .empty{color:var(--muted);text-align:center;padding:40px;font-size:15px;display:none}
+  footer{text-align:center;color:var(--muted);font-size:13.5px;padding:40px 24px;border-top:1px solid var(--border);margin-top:50px}
+  .top{
+    position:fixed; right:26px; bottom:26px; width:44px; height:44px; border-radius:50%;
+    background:var(--panel2); border:1px solid var(--border); color:var(--accent);
+    display:flex; align-items:center; justify-content:center; cursor:pointer;
+    font-size:19px; text-decoration:none; transition:all .15s; z-index:60;
+  }
+  .top:hover{background:#1f6feb;color:#fff;border-color:#1f6feb}
+  @media(max-width:640px){
+    .grid{grid-template-columns:1fr}
+    header h1{font-size:23px}
+    .wrap{padding:20px 14px 80px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Myau 模块功能手册</h1>
+  <p>78 个模块 · 5 大分类 · 逐个标注作用、开关状态、可调属性与已知坑</p>
+</header>
+
+<div class="wrap">
+
+  <div class="toolbar">
+    <div class="toolbar-inner">
+      <input id="search" type="text" placeholder="搜索模块名 / 功能关键词，例如：自动、击退、ESP…">
+      <div class="filters">
+        <span class="chip active" data-cat="all">全部</span>
+        <span class="chip" data-cat="combat">战斗</span>
+        <span class="chip" data-cat="movement">移动</span>
+        <span class="chip" data-cat="render">视觉</span>
+        <span class="chip" data-cat="player">玩家</span>
+        <span class="chip" data-cat="misc">杂项</span>
+      </div>
+      <span id="count"></span>
+    </div>
+  </div>
+
+  <div class="legend">
+    <h2>阅读说明</h2>
+    <ul>
+      <li><span class="badge b-on">默认开启</span> 表示进游戏后该模块自动生效，其余默认关闭。</li>
+      <li><span class="badge b-hidden">隐藏</span> 表示该模块<strong>不在 ClickGUI 主列表出现</strong>，只能靠绑定按键或命令触发。</li>
+      <li>灰色药丸标签是<strong>属性名</strong>（property），可在 ClickGUI 里点开模块逐项调整。</li>
+      <li>黄色 ⚠ 是该模块<strong>代码层面实际存在的缺陷或使用风险</strong>，不是官方说明。</li>
+      <li>所有模块分类依据是 <code>ClickGui.java</code> 里的分组注册，与模块自身 <code>super("名字", 默认值)</code> 一致。</li>
+    </ul>
+  </div>
+
+  <div class="empty" id="empty">没有匹配的模块，换个关键词试试。</div>
+
+  <!-- ============ 战斗 ============ -->
+  <div class="cat-title" data-cat="combat">
+    <span class="dot c-combat"></span>Combat · 战斗<small>15 个模块</small>
+  </div>
+  <div class="grid" data-cat="combat">
+
+    <div class="card" data-name="aimassist 瞄准辅助 自瞄">
+      <div class="card-head"><h3>AimAssist</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">平滑地把准心拉向目标。与 <b>KillAura</b> 不同，它<b>不会自动攻击</b>，只在你自己点击时帮忙对准，更容易骗过观战和回放。</p>
+      <div class="opts"><span class="opt">horizontal-speed</span><span class="opt">vertical-speed</span><span class="opt">range</span><span class="opt">fov</span><span class="opt">weapons-only</span><span class="opt">allow-tools</span><span class="opt">bot-check</span><span class="opt">teams</span></div>
+      <div class="tip">速度调太高会瞬间锁头，肉眼可见；建议 horizontal-speed 保持在 3~6。</div>
+    </div>
+
+    <div class="card" data-name="autoclicker 自动点击 连点">
+      <div class="card-head"><h3>AutoClicker</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">按住攻击键时按设定的 CPS 区间自动连点，并做随机化。支持仅对武器生效、限制在实体命中框内、以及自动挖方块。</p>
+      <div class="opts"><span class="opt">min-cps</span><span class="opt">max-cps</span><span class="opt">block-hit</span><span class="opt">block-hit-ticks</span><span class="opt">weapons-only</span><span class="opt">allow-tools</span><span class="opt">break-blocks</span><span class="opt">range</span><span class="opt">hit-box-vertical</span><span class="opt">hit-box-horizontal</span></div>
+      <div class="tip">CPS 超过约 16 会被多数服务器判定为异常点击频率。</div>
+    </div>
+
+    <div class="card" data-name="autoprojectiles 自动投掷 鸡蛋 雪球 珍珠">
+      <div class="card-head"><h3>AutoProjectiles</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">按住右键时自动向目标连续投掷鸡蛋 / 雪球 / 末影珍珠，带落点预测补偿。</p>
+      <div class="opts"><span class="opt">Range</span><span class="opt">Amount</span><span class="opt">Prediction</span><span class="opt">Teams</span><span class="opt">WeaponOnly</span></div>
+      <div class="tip">Amount 设太大时珍珠会一口气全扔光，末影珍珠有摔落伤害。</div>
+    </div>
+
+    <div class="card" data-name="killaura 杀戮光环 自动攻击">
+      <div class="card-head"><h3>KillAura</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">客户端最核心的战斗模块：自动选目标、自动转身、按 APS 自动攻击，还能自动格挡（AutoBlock）、自动切武器、配合 Blink 打延迟刀。</p>
+      <div class="opts"><span class="opt">Mode</span><span class="opt">Sort</span><span class="opt">Attack Range</span><span class="opt">Swing Range</span><span class="opt">Min Aps</span><span class="opt">Max Aps</span><span class="opt">Rotations</span><span class="opt">Move Fix</span><span class="opt">Through Walls</span><span class="opt">Teams</span><span class="opt">Players/Bosses/Mobs/Animals</span></div>
+      <div class="tip">它内部大量调用 <code>blinkManager.setBlinkState(false, AUTO_BLOCK)</code>，与 <b>Blink</b> 模块共用同一状态机——两者同时开容易互相抢占所有权。</div>
+    </div>
+
+    <div class="card" data-name="wtap 击退重置 sprint重置">
+      <div class="card-head"><h3>Wtap</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">命中目标的瞬间模拟松开再按下 W 键，重置冲刺状态以拉长对方的击退距离，是 1.8 PvP 的经典技巧自动化。</p>
+      <div class="opts"><span class="opt">delay</span><span class="opt">duration</span></div>
+      <div class="tip">duration 太长会让自己明显停顿，反而被反打。</div>
+    </div>
+
+    <div class="card" data-name="velocity 击退 减少击退">
+      <div class="card-head"><h3>Velocity</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">减少甚至取消受到击退时的速度。多种实现模式可选，可只在冲刺时生效、或只在可以被攻击时才减击退。</p>
+      <div class="opts"><span class="opt">mode</span><span class="opt">reduce</span><span class="opt">attack-times</span><span class="opt">only-sprinting</span><span class="opt">reduce-when-can-attack</span><span class="opt">jump</span><span class="opt">rotate</span><span class="opt">tickExact</span></div>
+      <div class="tip">这是反作弊重点监控项。设置为 0 击退在几乎所有服务器都会被立刻记录。</div>
+    </div>
+
+    <div class="card" data-name="reach 攻击距离 超远距离">
+      <div class="card-head"><h3>Reach</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">扩大攻击判定距离，让你能在原版 3 格之外打倒对手。</p>
+      <div class="opts"><span class="opt">range</span></div>
+      <div class="tip">超过 3.3 格基本必被检出，服务器端有独立距离校验。</div>
+    </div>
+
+    <div class="card" data-name="targetstrafe 绕圈 贴身">
+      <div class="card-head"><h3>TargetStrafe</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">自动围绕目标做圆周运动，保持固定半径贴身缠斗，配合 KillAura 用。</p>
+      <div class="opts"><span class="opt">radius</span><span class="opt">points</span><span class="opt">require-press</span><span class="opt">speed-only</span><span class="opt">show-target</span></div>
+    </div>
+
+    <div class="card" data-name="nohitdelay 无攻击冷却">
+      <div class="card-head"><h3>NoHitDelay</h3><span class="badge b-on">默认开启</span></div>
+      <p class="desc">移除命中后的攻击冷却限制，让每次点击都能立即生效。1.8 版本下此项本身就是默认行为，主要用于修复部分服务端或模组带来的延迟。</p>
+      <div class="opts"><span class="opt">（无属性）</span></div>
+    </div>
+
+    <div class="card" data-name="antifireball 反火球 反火箭">
+      <div class="card-head"><h3>AntiFireball</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">检测飞行中的恶魂火球 / 火焰弹并自动转向、自动攻击把它打回去。</p>
+      <div class="opts"><span class="opt">range</span><span class="opt">fov</span><span class="opt">rotations</span><span class="opt">swing</span><span class="opt">move-fix</span><span class="opt">show-target</span></div>
+    </div>
+
+    <div class="card" data-name="lagrange 延迟范围 blink刀 拉格朗日">
+      <div class="card-head"><h3>LagRange</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">攻击瞬间切断移动包发送（Blink），把位置滞后到极限，等对方进入「服务器认定的旧位置」后一刀打中——典型的延迟打击手法。</p>
+      <div class="opts"><span class="opt">Mode</span><span class="opt">Blink Tick</span><span class="opt">Delay</span><span class="opt">Range</span><span class="opt">Weapons Only</span><span class="opt">Teams</span><span class="opt">Show Position</span></div>
+      <div class="tip">直接调用 <code>setBlinkState(..., BLINK)</code>，与 <b>Blink</b> 模块抢同一个状态槽，同开必然冲突。</div>
+    </div>
+
+    <div class="card" data-name="hitbox 碰撞箱 扩大判定">
+      <div class="card-head"><h3>HitBox</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">放大实体的碰撞箱判定，让你更容易点中目标（尤其在快速移动时）。</p>
+      <div class="opts"><span class="opt">multiplier</span><span class="opt">show-hitbox</span><span class="opt">teams</span><span class="opt">bot-check</span></div>
+      <div class="tip">开启 show-hitbox 可用于调试，把真实判定框画出来。</div>
+    </div>
+
+    <div class="card" data-name="morekb 更多击退 加强击退">
+      <div class="card-head"><h3>MoreKB</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">在命中目标的瞬间调整自身朝向与冲刺状态，让对方的击退方向更不利、距离更远。带 intelligent 智能模式避免自己被甩开。</p>
+      <div class="opts"><span class="opt">mode</span><span class="opt">intelligent</span><span class="opt">only-ground</span></div>
+    </div>
+
+    <div class="card" data-name="hitselect 选择命中 命中筛选">
+      <div class="card-head"><h3>HitSelect</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">不盲目连点，而是<b>筛选出手时机</b>：只在对手受伤无敌帧结束、对方无法反击、或距离合适的瞬间才出刀。模式含 SECOND / CRITICALS / WTAP。</p>
+      <div class="opts"><span class="opt">mode</span></div>
+      <div class="tip">这是高级 PvP 模块，理念是「少打但每刀都有效」，与 AutoClicker 的思路相反，同开会互相打架。</div>
+    </div>
+
+    <div class="card" data-name="backtrack 回溯 位置回溯">
+      <div class="card-head"><h3>BackTrack</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">记录目标过去一段时间内的真实位置，让你能打到「已经跑掉但服务器还以为在旧位置」的敌人。可渲染真实位置辅助判断。</p>
+      <div class="opts"><span class="opt">TrackMS</span><span class="opt">MaxTrackRange</span><span class="opt">MaxTick</span><span class="opt">RenderRealPos</span><span class="opt">Smart</span><span class="opt">Only On Target High Speed</span><span class="opt">HighSpeed Threshold</span></div>
+      <div class="tip">TrackMS 越大越强也越假，配合 HighSpeed Threshold 只在高速移动时启用更安全。</div>
+    </div>
+
+  </div>
+
+  <!-- ============ 移动 ============ -->
+  <div class="cat-title" data-cat="movement">
+    <span class="dot c-movement"></span>Movement · 移动<small>15 个模块</small>
+  </div>
+  <div class="grid" data-cat="movement">
+
+    <div class="card" data-name="antiafk 防挂机">
+      <div class="card-head"><h3>AntiAFK</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">长时间无操作时自动模拟移动输入（跳跃 / 左右走），避免被服务器判定挂机踢出。</p>
+      <div class="opts"><span class="opt">（无属性）</span></div>
+      <div class="tip">代码里闲置阈值是 10 秒（<code>20 * 10</code>），触发相当频繁，挂机时可能被其他玩家察觉。</div>
+    </div>
+
+    <div class="card" data-name="fly 飞行 飞天">
+      <div class="card-head"><h3>Fly</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">在空中自由飞行，可分别设定水平与垂直速度。</p>
+      <div class="opts"><span class="opt">horizontal-speed</span><span class="opt">vertical-speed</span></div>
+      <div class="tip">原版服务器无飞行权限时，几乎 100% 会被反作弊踢出，建议仅在自建服 / 创造模式使用。</div>
+    </div>
+
+    <div class="card" data-name="speed 加速 高速移动">
+      <div class="card-head"><h3>Speed</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">提升移动速度。内部通过 Timer 加速、速度倍率、摩擦力调整等多种方式组合实现。</p>
+      <div class="opts"><span class="opt">Mode</span><span class="opt">TimerBoostMultiplier</span><span class="opt">LowTimerTicks</span><span class="opt">Rotation</span><span class="opt">Multiplier</span><span class="opt">Friction</span></div>
+    </div>
+
+    <div class="card" data-name="longjump 远跳 长距离跳跃">
+      <div class="card-head"><h3>LongJump</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">跳跃时施加额外水平冲量，跳得比原版远得多。</p>
+      <div class="opts"><span class="opt">mode</span><span class="opt">motion</span><span class="opt">speed-motion</span></div>
+    </div>
+
+    <div class="card" data-name="sprint 自动冲刺">
+      <div class="card-head"><h3>Sprint</h3><span class="badge b-on">默认开启</span></div>
+      <p class="desc">保持自动冲刺状态，并在调整 FOV 时修正视觉拉伸。</p>
+      <div class="opts"><span class="opt">fov-fix</span></div>
+    </div>
+
+    <div class="card" data-name="jesus 水上行走 水面">
+      <div class="card-head"><h3>Jesus</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">让玩家在水面 / 岩浆表面行走而不下沉，可调节行走速度与是否免疫推挤。</p>
+      <div class="opts"><span class="opt">speed</span><span class="opt">no-push</span><span class="opt">ground-only</span></div>
+      <div class="tip">ground-only 更保守，只在贴着地面时生效，不易被检测。</div>
+    </div>
+
+    <div class="card" data-name="blink 闪现 瞬移 卡包">
+      <div class="card-head"><h3>Blink</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">暂停发送移动包，把位置「攒」起来，关闭时一次性全部发出，实现瞬移效果。DEFAULT 模式到阈值自动关闭，PULSE 模式周期性释放一小批。</p>
+      <div class="opts"><span class="opt">mode</span><span class="opt">ticks</span></div>
+      <div class="tip">核心状态机在 <code>BlinkManager</code>，与 AntiVoid / NoFall / LagRange / KillAura 共用；开启时若有别的模块占用会立即自动关闭。</div>
+    </div>
+
+    <div class="card" data-name="nofall 摔落保护 无摔伤">
+      <div class="card-head"><h3>NoFall</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">防止高空坠落受伤。多种实现模式：直接发 onGround 包、借助 Blink 拖延落地判定、或用计时器减速。</p>
+      <div class="opts"><span class="opt">mode</span><span class="opt">distance</span><span class="opt">delay</span><span class="opt">Auto Switch</span><span class="opt">Move Fix</span><span class="opt">Priority</span></div>
+      <div class="tip">模式 1 会调用 <code>setBlinkState(..., NO_FALL)</code> 抢占 blink 状态，与 Blink 模块同开必然互踢。</div>
+    </div>
+
+    <div class="card" data-name="noslow 减缓 无减速 吃东西不减速">
+      <div class="card-head"><h3>NoSlow</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">取消使用物品（吃东西、拉弓、举盾、格挡）时的移动减速，并能自动在剑与食物间切换。</p>
+      <div class="opts"><span class="opt">Sword Mode</span><span class="opt">Swap Delay</span><span class="opt">No Attack</span><span class="opt">Sword Sprint</span><span class="opt">Only Kill Aura Auto Block</span><span class="opt">Food Mode</span><span class="opt">Food Sprint</span><span class="opt">Bow Mode</span><span class="opt">Bow Sprint</span></div>
+      <div class="tip">Sword Sprint 之类选项会额外增加速度，叠加时容易超过服务器阈值。</div>
+    </div>
+
+    <div class="card" data-name="keepsprint 保持冲刺">
+      <div class="card-head"><h3>KeepSprint</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">攻击命中后不丢失冲刺状态（原版命中会短暂取消冲刺），是提高输出频率的基础设置。</p>
+      <div class="opts"><span class="opt">ground-only</span><span class="opt">reach-only</span></div>
+    </div>
+
+    <div class="card" data-name="eagle 潜行搭桥 自动蹲">
+      <div class="card-head"><h3>Eagle</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">走到方块边缘时自动潜行，防止掉下去，是搭桥时的自动化技巧。</p>
+      <div class="opts"><span class="opt">min-delay</span><span class="opt">max-delay</span><span class="opt">direction-check</span><span class="opt">jump-check</span><span class="opt">pitch-check</span><span class="opt">blocks-only</span><span class="opt">sneaking-only</span></div>
+    </div>
+
+    <div class="card" data-name="nojumpdelay 无跳跃延迟">
+      <div class="card-head"><h3>NoJumpDelay</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">移除跳跃冷却，可以每 tick 连续起跳，是兔子跳（bunny hop）的前置。</p>
+      <div class="opts"><span class="opt">delay</span></div>
+    </div>
+
+    <div class="card" data-name="antivoid 反虚空 掉虚空">
+      <div class="card-head"><h3>AntiVoid</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">检测到自己正在坠入虚空时，用 Blink 记录最后的安全位置并把位置包往回改，实现自救。</p>
+      <div class="opts"><span class="opt">mode</span><span class="opt">distance</span></div>
+      <div class="tip">自救时会往队列头部塞一个伪造的 <code>C04PacketPlayerPosition</code>，服务器若做垂直速度校验会立刻发现。</div>
+    </div>
+
+    <div class="card" data-name="stasis 冻结 静止 滞空">
+      <div class="card-head"><h3>Stasis</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">两阶段状态机（0 = 冻结 / 1 = 释放）：把自己完全钉在空中，可骗过对手的预判。通过清空移动输入与速度实现。</p>
+      <div class="opts"><span class="opt">（无属性）</span></div>
+    </div>
+
+    <div class="card" data-name="telly 瞬身 telly bridger 快速搭桥">
+      <div class="card-head"><h3>Telly</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">Telly（Telly Bridge）自动化：在方块边缘高速反向转身放块，实现极快的搭桥。内含独立的自动切换工具逻辑。</p>
+      <div class="opts"><span class="opt">auto-swap</span><span class="opt">disable-safewalk</span><span class="opt">show-activation-hitbox</span><span class="opt">print</span></div>
+      <div class="tip">这是本仓库<b>尚未提交到 git 的新模块</b>，它的 auto-swap 是独立实现，与 Player 分类里的 AutoSwap 模块不共享代码，两个都开可能冲突。</div>
+    </div>
+
+  </div>
+
+  <!-- ============ 视觉 ============ -->
+  <div class="cat-title" data-cat="render">
+    <span class="dot c-render"></span>Render · 视觉<small>20 个模块</small>
+  </div>
+  <div class="grid" data-cat="render">
+
+    <div class="card" data-name="animations 动画 挥手动画">
+      <div class="card-head"><h3>Animations</h3><span class="badge b-on">默认开启</span></div>
+      <p class="desc">自定义第一人称的手部 / 物品位移动画，包含多种预设模式、缩放、方块位置偏移与挥手速度。</p>
+      <div class="opts"><span class="opt">Mode</span><span class="opt">Render</span><span class="opt">Scale</span><span class="opt">Item-Size</span><span class="opt">BlockPos-X/Y/Z</span><span class="opt">SwingSpeed</span></div>
+    </div>
+
+    <div class="card" data-name="esp 透视描边 玩家框">
+      <div class="card-head"><h3>ESP</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">给玩家绘制方框或 3D 描边，可显示血条、区分队友与敌人，支持自瞄目标标记。</p>
+      <div class="opts"><span class="opt">mode</span><span class="opt">color</span><span class="opt">health-bar</span><span class="opt">players</span><span class="opt">friends</span><span class="opt">enemies</span><span class="opt">self</span><span class="opt">bots</span></div>
+    </div>
+
+    <div class="card" data-name="chams 实体高亮 变色 穿墙显色">
+      <div class="card-head"><h3>Chams</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">替换实体的渲染材质实现穿墙可见的高亮效果。可按玩家 / 队友 / 敌人 / 生物 / 爬行者 / 末影人 / 烈焰人 / 动物分层开关。</p>
+      <div class="opts"><span class="opt">players</span><span class="opt">friends</span><span class="opt">enemies</span><span class="opt">bosses</span><span class="opt">mobs</span><span class="opt">creepers</span><span class="opt">endermen</span><span class="opt">blazes</span><span class="opt">animals</span><span class="opt">self</span><span class="opt">bots</span></div>
+    </div>
+
+    <div class="card" data-name="fullbright 夜视 全亮">
+      <div class="card-head"><h3>Fullbright</h3><span class="badge b-on">默认开启</span></div>
+      <p class="desc">强制全亮度，洞穴和夜晚也能看清，无需夜视药水。类名为 <code>FullBright</code>，显示名为 <b>Fullbright</b>。</p>
+      <div class="opts"><span class="opt">mode</span></div>
+    </div>
+
+    <div class="card" data-name="tracers 连线 追踪线">
+      <div class="card-head"><h3>Tracers</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">从屏幕中心或视线方向画线指向其他玩家，可选线型、箭头、距离显示与目标过滤。</p>
+      <div class="opts"><span class="opt">color</span><span class="opt">lines</span><span class="opt">arrows</span><span class="opt">distance</span><span class="opt">players</span><span class="opt">friends</span><span class="opt">enemies</span><span class="opt">bots</span></div>
+    </div>
+
+    <div class="card" data-name="nametags 名牌 名字显示">
+      <div class="card-head"><h3>NameTags</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">放大并增强实体头顶名牌，可显示血量、护甲、药水效果与距离。</p>
+      <div class="opts"><span class="opt">scale</span><span class="opt">auto-scale</span><span class="opt">shadow</span><span class="opt">distance</span><span class="opt">health</span><span class="opt">armor</span><span class="opt">effects</span><span class="opt">players/friends/mobs…</span></div>
+    </div>
+
+    <div class="card" data-name="xray 透视 矿物 挖矿">
+      <div class="card-head"><h3>Xray</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">隐藏大部分方块只显示有价值的矿物，可分别为钻石 / 金 / 铁 / 煤 / 红石 / 青金石 / 绿宝石 / 刷怪笼 / 甘蔗 / 下界疣开启描边与追踪线。</p>
+      <div class="opts"><span class="opt">mode</span><span class="opt">range</span><span class="opt">caves-only</span><span class="opt">diamonds</span><span class="opt">gold</span><span class="opt">iron</span><span class="opt">emeralds</span><span class="opt">spawners</span><span class="opt">…-tracers</span></div>
+      <div class="tip">caves-only 模式只显示洞穴内视野，看起来更自然；缺点是漏掉被石头包裹的矿。</div>
+    </div>
+
+    <div class="card" data-name="targethud 目标信息 目标血量">
+      <div class="card-head"><h3>TargetHUD</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">在屏幕上显示当前目标的信息卡片：头像、血量、护甲、距离、受击指示器，可仅对 KillAura 目标显示。</p>
+      <div class="opts"><span class="opt">Style</span><span class="opt">color</span><span class="opt">position-x/y</span><span class="opt">scale</span><span class="opt">head</span><span class="opt">indicator</span><span class="opt">ka-only</span><span class="opt">chat-preview</span></div>
+    </div>
+
+    <div class="card" data-name="indicators 指示器 投掷物提示">
+      <div class="card-head"><h3>Indicators</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">在屏幕边缘显示来袭投掷物的方向指示：火球、珍珠、箭、鸡蛋、雪球分别可开关。</p>
+      <div class="opts"><span class="opt">scale</span><span class="opt">offset</span><span class="opt">direction-check</span><span class="opt">fireballs</span><span class="opt">pearls</span><span class="opt">arrows</span><span class="opt">egg</span><span class="opt">snowball</span></div>
+    </div>
+
+    <div class="card" data-name="bedesp 床 esp 床提示">
+      <div class="card-head"><h3>BedESP</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">高亮附近的床（床战玩法核心资源），可只显示仍然完好的床并描出周围黑曜石。</p>
+      <div class="opts"><span class="opt">mode</span><span class="opt">color</span><span class="opt">outline</span><span class="opt">obsidian</span></div>
+    </div>
+
+    <div class="card" data-name="itemesp 物品 esp 掉落物">
+      <div class="card-head"><h3>ItemESP</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">高亮地上的掉落物，可只关注绿宝石 / 钻石 / 金 / 铁，并显示堆叠数量。</p>
+      <div class="opts"><span class="opt">outline</span><span class="opt">item-count</span><span class="opt">auto-scale</span><span class="opt">emeralds</span><span class="opt">diamonds</span><span class="opt">gold</span><span class="opt">iron</span></div>
+    </div>
+
+    <div class="card" data-name="viewclip 视距裁切 无透视限制">
+      <div class="card-head"><h3>ViewClip</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">解除第三人称视角的穿墙裁切，让相机可以穿过方块看到后方。</p>
+      <div class="opts"><span class="opt">（无属性）</span></div>
+    </div>
+
+    <div class="card" data-name="nohurtcam 无受伤镜头抖动">
+      <div class="card-head"><h3>NoHurtCam</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">取消受伤时的镜头摇晃，保持准心稳定，PvP 对拼时很实用。</p>
+      <div class="opts"><span class="opt">（无属性）</span></div>
+    </div>
+
+    <div class="card" data-name="hud 界面 水印 信息栏">
+      <div class="card-head"><h3>HUD</h3><span class="badge b-on">默认开启</span></div>
+      <p class="desc">主界面信息栏：模块列表、数值面板、Blink 计时、动画与字体设置，几乎控制所有屏幕显示元素的外观。</p>
+      <div class="opts"><span class="opt">color-speed</span><span class="opt">font-mode</span><span class="opt">position-x/y</span><span class="opt">bar</span><span class="opt">sidebar-mode</span><span class="opt">animation</span><span class="opt">scale</span><span class="opt">suffixes</span><span class="opt">blink-timer</span><span class="opt">toggle-sounds</span></div>
+    </div>
+
+    <div class="card" data-name="guimodule clickgui 界面">
+      <div class="card-head"><h3>GuiModule</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">控制 ClickGUI 本身的显示属性（如是否启用现代字体渲染）。模块名显示为 <b>ClickGui</b>。</p>
+      <div class="opts"><span class="opt">Modern-Font</span></div>
+    </div>
+
+    <div class="card" data-name="chestesp 箱子 esp 容器高亮">
+      <div class="card-head"><h3>ChestESP</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">高亮附近的箱子 / 容器，可选额外画出指向线，方便快速搜刮。</p>
+      <div class="opts"><span class="opt">mode</span><span class="opt">tracers</span></div>
+    </div>
+
+    <div class="card" data-name="trajectories 弹道预测 抛物线">
+      <div class="card-head"><h3>Trajectories</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">预测弓、投掷物、末影珍珠的飞行抛物线并渲染落点，远程战核心辅助。</p>
+      <div class="opts"><span class="opt">bow</span><span class="opt">projectiles</span><span class="opt">pearls</span></div>
+    </div>
+
+    <div class="card" data-name="notifications 通知 提示">
+      <div class="card-head"><h3>Notifications</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">在屏幕角落弹出轻量通知（模块开关、配置切换等），替代刷聊天栏。</p>
+      <div class="opts"><span class="opt">（无属性）</span></div>
+    </div>
+
+    <div class="card" data-name="watermark 水印 客户端名">
+      <div class="card-head"><h3>WaterMark</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">显示客户端名称水印发到屏幕上，可切换字体样式。</p>
+      <div class="opts"><span class="opt">FontMode</span></div>
+    </div>
+
+    <div class="card" data-name="tabgui 标签菜单 tab界面">
+      <div class="card-head"><h3>TabGui</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">不打开 ClickGUI 也能用方向键浏览并切换模块的轻量菜单，适合战斗中快速操作。</p>
+      <div class="opts"><span class="opt">font-mode</span></div>
+    </div>
+
+  </div>
+
+  <!-- ============ 玩家 ============ -->
+  <div class="cat-title" data-cat="player">
+    <span class="dot c-player"></span>Player · 玩家<small>16 个模块</small>
+  </div>
+  <div class="grid" data-cat="player">
+
+    <div class="card" data-name="autoheal 自动治疗 自动吃药 回血">
+      <div class="card-head"><h3>AutoHeal</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">血量低时自动吃金苹果 / 治疗药水。可设定延迟、仅在未处于回复状态时触发、以及仅在受伤后触发。</p>
+      <div class="opts"><span class="opt">delay</span><span class="opt">regen-check</span><span class="opt">hurt-check</span><span class="opt">hurt-time</span></div>
+    </div>
+
+    <div class="card" data-name="autotool 自动工具 自动换镐">
+      <div class="card-head"><h3>AutoTool</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">挖方块时自动切换到最适合该方块的快捷栏工具，并可选挖完后切回原物品。</p>
+      <div class="opts"><span class="opt">delay</span><span class="opt">switch-back</span><span class="opt">sneak-only</span></div>
+    </div>
+
+    <div class="card" data-name="autoswap 自动换装 物品用完切换">
+      <div class="card-head"><h3>AutoSwap</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">手上物品用光的瞬间，自动切换到同类替代品。支持方块、投掷物、珍珠、剑斧、工具、资源六大类。</p>
+      <div class="opts"><span class="opt">blocks</span><span class="opt">projectiles</span><span class="opt">pearls</span><span class="opt">swords</span><span class="opt">tools</span><span class="opt">resources</span></div>
+      <div class="tip">resources 里的 <code>"265"</code> 等数字 ID 永远匹配不到物品名，是死分支；pearls 被 projectiles 抢先处理；swords 与 tools 都含 axe 导致重复。</div>
+    </div>
+
+    <div class="card" data-name="chestaura 自动开箱">
+      <div class="card-head"><h3>ChestAura</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">自动打开附近的箱子 / 容器界面，支持穿墙开启。</p>
+      <div class="opts"><span class="opt">Range</span><span class="opt">Through Walls</span><span class="opt">Move Fix</span></div>
+      <div class="tip">Through Walls 开启后服务端会收到与视线不符的交互包，容易被察觉。</div>
+    </div>
+
+    <div class="card" data-name="cheststealer 自动搜箱 自动拾取">
+      <div class="card-head"><h3>ChestStealer</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">打开箱子后自动把里面的物品全部取走，可跳过杂物、指定延迟、自动关界面。</p>
+      <div class="opts"><span class="opt">min-delay</span><span class="opt">max-delay</span><span class="opt">open-delay</span><span class="opt">auto-close</span><span class="opt">name-check</span><span class="opt">skip-trash</span><span class="opt">more-armor</span><span class="opt">more-sword</span></div>
+    </div>
+
+    <div class="card" data-name="fakelag 假延迟 卡顿">
+      <div class="card-head"><h3>FakeLag</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">人为延迟数据包发送，制造网络卡顿的假象，可固定延迟或按范围随机延迟。</p>
+      <div class="opts"><span class="opt">mode</span><span class="opt">delay-ms</span><span class="opt">range</span><span class="opt">min-delay-ms</span><span class="opt">max-delay-ms</span></div>
+      <div class="tip">与 Blink 类似但实现独立（<code>delayManager</code>），延迟过大会导致自己操作手感变差。</div>
+    </div>
+
+    <div class="card" data-name="invmanager 背包管理 整理背包">
+      <div class="card-head"><h3>InvManager</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">自动整理背包：装备更好的护甲、丢弃垃圾、把剑 / 镐 / 铲 / 斧 / 方块 / 投掷物归位到固定快捷栏槽，并保留水桶岩浆桶。</p>
+      <div class="opts"><span class="opt">min-delay</span><span class="opt">max-delay</span><span class="opt">auto-armor</span><span class="opt">drop-trash</span><span class="opt">check-durability</span><span class="opt">sword-slot</span><span class="opt">blocks-slot</span><span class="opt">pearl-slot</span><span class="opt">bow-slot</span></div>
+      <div class="tip">归位动作会大量发包，短时间内在服务器日志里很容易看出规律。</div>
+    </div>
+
+    <div class="card" data-name="invwalk 背包行走 开界面走路">
+      <div class="card-head"><h3>InvWalk</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">打开背包 / 箱子界面时仍能移动，并可选择能否点击 GUI、开关界面的延迟与移动锁定。</p>
+      <div class="opts"><span class="opt">mode</span><span class="opt">click-gui</span><span class="opt">open-delay</span><span class="opt">close-delay</span><span class="opt">lock-move-dey</span></div>
+    </div>
+
+    <div class="card" data-name="scaffold 自动搭桥 自动放块">
+      <div class="card-head"><h3>Scaffold</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">脚下自动放方块实现搭桥。支持自动转身、多次放置、安全行走、方块计数、塔式上叠，以及与 Telly 联动的转身速度区间。</p>
+      <div class="opts"><span class="opt">rotations</span><span class="opt">move-fix</span><span class="opt">multi-place</span><span class="opt">safe-walk</span><span class="opt">item-spoof</span><span class="opt">block-counter</span><span class="opt">delay-ticks</span><span class="opt">tower</span><span class="opt">telly-start-rotation-min-speed</span></div>
+      <div class="tip">它读取 <code>telly-*</code> 系列属性，说明与 Telly 模块存在联动，两个同时开需要仔细调参。</div>
+    </div>
+
+    <div class="card" data-name="autoblockin 自动围自己 卡位">
+      <div class="card-head"><h3>AutoBlockIn</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">自动在自己周围放方块（俗称「卡位 / block-in」），用于阻止被追击或保护自己。</p>
+      <div class="opts"><span class="opt">range</span><span class="opt">speed</span><span class="opt">place-delay</span><span class="opt">rotation-tolerance</span><span class="opt">item-spoof</span><span class="opt">show-progress</span><span class="opt">move-fix</span></div>
+    </div>
+
+    <div class="card" data-name="speedmine 快速挖掘 秒挖">
+      <div class="card-head"><h3>SpeedMine</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">加快方块破坏速度，通过缩短破坏延迟实现。</p>
+      <div class="opts"><span class="opt">delay</span></div>
+      <div class="tip">delay 设为 0 时破坏速度远超原版，服务器有挖掘时间校验会直接标记。</div>
+    </div>
+
+    <div class="card" data-name="fastplace 快速放置 连放">
+      <div class="card-head"><h3>FastPlace</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">移除方块放置冷却，可只对方块生效、跳过黑曜石、跳过可交互方块。</p>
+      <div class="opts"><span class="opt">delay</span><span class="opt">blocks-only</span><span class="opt">place-fix</span><span class="opt">skip-obsidian</span><span class="opt">skip-interactable</span></div>
+    </div>
+
+    <div class="card" data-name="ghosthand 穿手 隔墙交互">
+      <div class="card-head"><h3>GhostHand</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">允许「穿过」队友或玩家实体去交互后方的东西，不会被挡在别人身上。可只对队友生效、或忽略手持武器的玩家。</p>
+      <div class="opts"><span class="opt">team-only</span><span class="opt">ignore-weapons</span></div>
+      <div class="tip">它体量很小，只有一个 <code>shouldSkip</code> 判定方法，被其他模块调用；单独开启时效果取决于调用方。</div>
+    </div>
+
+    <div class="card" data-name="mcf 快速加好友 快捷好友">
+      <div class="card-head"><h3>MCF</h3><span class="badge b-hidden">隐藏</span><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">对着玩家按下一个特殊按键（key = -98）即可快速加入 / 移除好友列表，省去手打命令。</p>
+      <div class="opts"><span class="opt">（无属性）</span></div>
+      <div class="tip">因为不在 ClickGUI 里显示，必须先给它绑定按键才能用。</div>
+    </div>
+
+    <div class="card" data-name="antidebuff 反负面 失明 反胃">
+      <div class="card-head"><h3>AntiDebuff</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">消除失明（Blindness）与反胃（Nausea）两种负面效果带来的视觉干扰。</p>
+      <div class="opts"><span class="opt">blindness</span><span class="opt">nausea</span></div>
+    </div>
+
+    <div class="card" data-name="timer 变速 加速器">
+      <div class="card-head"><h3>Timer</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">调整游戏 tick 速度：大于 1 加速，小于 1 减速。Speed 单独设为 0 时进入「时间冻结」并自动启用 Blink。</p>
+      <div class="opts"><span class="opt">Speed</span></div>
+      <div class="tip">Speed 设为 0 时会调用 <code>setBlinkState(true, BLINK)</code> 抢占 Blink 状态；与 Blink 模块同开必须注意先后顺序。</div>
+    </div>
+
+  </div>
+
+  <!-- ============ 杂项 ============ -->
+  <div class="cat-title" data-cat="misc">
+    <span class="dot c-misc"></span>Misc · 杂项<small>12 个模块</small>
+  </div>
+  <div class="grid" data-cat="misc">
+
+    <div class="card" data-name="spammer 刷屏 自动喊话">
+      <div class="card-head"><h3>Spammer</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">按设定间隔自动发送聊天消息，可开启随机化避免被判定为机器人。</p>
+      <div class="opts"><span class="opt">delay</span><span class="opt">random</span></div>
+    </div>
+
+    <div class="card" data-name="bednuker 自动拆床">
+      <div class="card-head"><h3>BedNuker</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">自动寻找并破坏敌方床铺。支持范围设定、地面欺骗、忽略速度、周围方块判定、工具检查与白名单。</p>
+      <div class="opts"><span class="opt">mode</span><span class="opt">range</span><span class="opt">ground-spoof</span><span class="opt">ignore-velocity</span><span class="opt">surroundings</span><span class="opt">tool-check</span><span class="opt">whitelist</span><span class="opt">show-progress</span></div>
+    </div>
+
+    <div class="card" data-name="bedtracker 床追踪 床提醒">
+      <div class="card-head"><h3>BedTracker</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">追踪游戏中床的位置变化：有人放床、床被破坏时发出警报（含声音），并可在屏幕 HUD 上持续显示，还支持自动化宏。</p>
+      <div class="opts"><span class="opt">alerts</span><span class="opt">alerts-range</span><span class="opt">alerts-on-pearl</span><span class="opt">alerts-sound</span><span class="opt">macro</span><span class="opt">macro-range</span><span class="opt">hud-position-x/y</span><span class="opt">hud-scale</span></div>
+    </div>
+
+    <div class="card" data-name="lightningtracker 闪电追踪">
+      <div class="card-head"><h3>LightningTracker</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">记录并提示闪电落点位置，常用于推测对手是否在使用特定道具或进行某种操作。</p>
+      <div class="opts"><span class="opt">（无属性）</span></div>
+    </div>
+
+    <div class="card" data-name="norotate 不转头 取消服务端转身">
+      <div class="card-head"><h3>NoRotate</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">忽略服务端强制发来的转头包（S08），保持自己视角不被服务器拉扯。</p>
+      <div class="opts"><span class="opt">（无属性）</span></div>
+      <div class="tip">服务端拉视角通常正是因为被判定异常，屏蔽它只是掩盖现象，反而可能延长标记。</div>
+    </div>
+
+    <div class="card" data-name="nickhider 昵称隐藏 打码">
+      <div class="card-head"><h3>NickHider</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">在自己客户端里隐藏真实昵称与等级，把别人的显示名统一打码，适合录视频或直播。</p>
+      <div class="opts"><span class="opt">scoreboard</span><span class="opt">level</span></div>
+    </div>
+
+    <div class="card" data-name="antiobb ytrap 反黑曜石陷阱">
+      <div class="card-head"><h3>AntiObbyTrap</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">一旦被黑曜石困住（obby trap），自动把自己周围的方块设置为空气以挣脱。</p>
+      <div class="opts"><span class="opt">set-air</span></div>
+    </div>
+
+    <div class="card" data-name="antiobfuscate 反混淆 去除乱码">
+      <div class="card-head"><h3>AntiObfuscate</h3><span class="badge b-hidden">隐藏</span><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">移除文本中的 <code>§k</code> 乱码格式符，还原被别人用来干扰阅读的混淆文字。</p>
+      <div class="opts"><span class="opt">（无属性）</span></div>
+      <div class="tip">实现只有一个 <code>stripObfuscated()</code> 方法，需要其他模块把文本传进来才生效。</div>
+    </div>
+
+    <div class="card" data-name="autoanduril 自动剑 自动切换剑">
+      <div class="card-head"><h3>AutoAnduril</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">周期性自动切换到快捷栏里的剑（Anduril 指特定知名剑），用于持续获得该物品的属性增益。支持按住时长与速度药水检查。</p>
+      <div class="opts"><span class="opt">interval</span><span class="opt">hold</span><span class="opt">speed-check</span><span class="opt">debug</span></div>
+      <div class="tip">开启 speed-check 后，喝下移速药水时不会自动换剑，避免干扰冲刺。</div>
+    </div>
+
+    <div class="card" data-name="inventoryclicker 快速点击背包">
+      <div class="card-head"><h3>InventoryClicker</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">背包内按设定 tick 间隔自动执行点击操作，用于快速拾取或整理。</p>
+      <div class="opts"><span class="opt">ticks</span></div>
+    </div>
+
+    <div class="card" data-name="clientspoofer 客户端伪装 伪装名字">
+      <div class="card-head"><h3>ClientSpoofer</h3><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">伪造客户端品牌 / 频道名，让服务端以为你在用其他客户端（列表含 Geyser、FDPClient 等）。</p>
+      <div class="opts"><span class="opt">mode</span></div>
+      <div class="tip">源码列表里有一条 <code>${jndi:ldap://…}</code> 字符串，这是 Log4j 漏洞探测载荷，说明该模块被设计成可向服务端投递该类字符——请勿在非授权环境使用。</div>
+    </div>
+
+    <div class="card" data-name="flagdetector 检测标记 lagback">
+      <div class="card-head"><h3>FlagDetector</h3><span class="badge b-hidden">隐藏</span><span class="badge b-off">默认关闭</span></div>
+      <p class="desc">检测服务器是否对你触发了拉回（S08 位置修正包），并在聊天栏提示「Server flag detected」。</p>
+      <div class="opts"><span class="opt">（无属性）</span></div>
+      <div class="tip">这是<b>调试用的自检工具</b>——提示你当前配置已被服务端标记，应该立刻降低参数。</div>
+    </div>
+
+  </div>
+
+</div>
+
+<a href="#" class="top" title="回到顶部">↑</a>
+
+<footer>
+  Myau 模块功能手册 · 基于 <code>src/main/java/myau/module/modules/</code> 实际源码整理<br>
+  共 78 个模块 / 5 分类 · 与 <a href="index.html" style="color:var(--accent)">模块开发教程</a> · <a href="javajiaoxue.html" style="color:var(--accent)">Java 入门</a> 配套
+</footer>
+
+<script>
+(function(){
+  const search = document.getElementById('search');
+  const chips  = Array.from(document.querySelectorAll('.chip'));
+  const cards  = Array.from(document.querySelectorAll('.card'));
+  const cats   = Array.from(document.querySelectorAll('.cat-title'));
+  const empty  = document.getElementById('empty');
+  const count  = document.getElementById('count');
+  let activeCat = 'all';
+
+  function apply(){
+    const q = search.value.trim().toLowerCase();
+    let shown = 0;
+    const perCat = {};
+
+    cards.forEach(card => {
+      const cat = card.closest('.grid').dataset.cat;
+      const hitCat = (activeCat === 'all' || activeCat === cat);
+      const name = card.dataset.name || '';
+      const text = card.textContent.toLowerCase();
+      const hitQ = !q || name.includes(q) || text.includes(q);
+      const show = hitCat && hitQ;
+      card.style.display = show ? '' : 'none';
+      if (show){ shown++; perCat[cat] = (perCat[cat]||0)+1; }
+    });
+
+    cats.forEach(ct => {
+      const cat = ct.dataset.cat;
+      // 分类标题：分类被筛掉则隐藏；搜索时若该分类无结果也隐藏
+      let hide = (activeCat !== 'all' && activeCat !== cat);
+      if (!hide && q && !perCat[cat]) hide = true;
+      ct.style.display = hide ? 'none' : '';
+    });
+
+    empty.style.display = shown ? 'none' : 'block';
+    count.textContent = '显示 ' + shown + ' / ' + cards.length + ' 个模块';
+  }
+
+  chips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      chips.forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      activeCat = chip.dataset.cat;
+      apply();
+    });
+  });
+
+  search.addEventListener('input', apply);
+  // 按下 Esc 清空搜索
+  search.addEventListener('keydown', e => {
+    if (e.key === 'Escape'){ search.value = ''; apply(); }
+  });
+
+  apply();
+})();
+</script>
+</body>
+</html>

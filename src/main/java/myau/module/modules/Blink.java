@@ -21,20 +21,36 @@ public class Blink extends Module {
 
     @EventTarget(Priority.LOWEST)
     public void onTick(TickEvent event) {
-        if (this.isEnabled() && event.getType() == EventType.POST) {
-            if (!Myau.blinkManager.getBlinkingModule().equals(BlinkModules.BLINK)) {
-                this.setEnabled(false);
-            } else {
-                if (this.ticks.getValue() > 0 && Myau.blinkManager.countMovement() > (long) this.ticks.getValue()) {
-                    switch (this.mode.getValue()) {
-                        case 0:
-                            this.setEnabled(false);
-                            break;
-                        case 1:
-                            Myau.blinkManager.setBlinkState(false, BlinkModules.BLINK);
-                            Myau.blinkManager.setBlinkState(true, BlinkModules.BLINK);
-                    }
+        if (!this.isEnabled() || event.getType() != EventType.POST) {
+            return;
+        }
+
+        BlinkModules current = Myau.blinkManager.getBlinkingModule();
+        if (current != BlinkModules.BLINK) {
+            // Ownership was lost to another module (AntiVoid/NoFall/KillAura...) or was
+            // cleared externally. Only self-disable when this is a genuine handover.
+            // If the manager is idle (NONE), re-claim instead of silently dying.
+            if (!Myau.blinkManager.isBlinking() && current == BlinkModules.NONE) {
+                if (!Myau.blinkManager.setBlinkState(true, BlinkModules.BLINK)) {
+                    this.setEnabled(false);
                 }
+            } else {
+                this.setEnabled(false);
+            }
+            return;
+        }
+
+        if (this.ticks.getValue() > 0 && Myau.blinkManager.countMovement() > (long) this.ticks.getValue()) {
+            switch (this.mode.getValue()) {
+                case 0:
+                    this.setEnabled(false);
+                    break;
+                case 1:
+                    Myau.blinkManager.setBlinkState(false, BlinkModules.BLINK);
+                    Myau.blinkManager.setBlinkState(true, BlinkModules.BLINK);
+                    break;
+                default:
+                    break;
             }
         }
     }
