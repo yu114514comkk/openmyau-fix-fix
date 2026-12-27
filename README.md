@@ -23,5 +23,17 @@ Developer: [Mornly](https://github.com/Mornly)
 
 # Fix bugs
 
-Scaffold crash
-"# openmyau-fix-fix" 
+Fix "Scaffold" crash in SubMenu
+
+# Add module
+
+Add "config" to CategoryComponent
+
+Add "Telly" to Movement
+
+# Thanks
+
+Original developer :   [Mornly](https://github.com/Mornly)
+
+Deepseek :   [Deepseek](https://github.com/deepseek-ai) deepseek-v4-flash
+
