@@ -120,7 +120,6 @@ public class TabGui extends Module {
                 AntiDebuff.class,
                 Timer.class,
                 NoRotate.class,
-                Blink.class,
                 NoFall.class,
                 AutoHeal.class,
                 AutoTool.class,

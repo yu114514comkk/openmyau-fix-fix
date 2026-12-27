@@ -125,12 +125,12 @@ public class KillAura extends Module {
         this.swingRange = new FloatProperty("Swing Range", 3.5F, 3.0F, 6.0F);
         this.attackRange = new FloatProperty("Attack Range", 3.0F, 3.0F, 6.0F);
         this.fov = new IntProperty("Fov", 360, 30, 360);
-        this.minCPS = new IntProperty("Min Aps", 14, 1, 20);
-        this.maxCPS = new IntProperty("Max Aps", 14, 1, 20);
+        this.minCPS = new IntProperty("Min Aps", 14, 1, 50);
+        this.maxCPS = new IntProperty("Max Aps", 14, 1, 50);
         this.switchDelay = new IntProperty("Switch Delay", 150, 0, 1000);
         this.rotations = new ModeProperty("Rotations", 2, new String[]{"None", "Legit", "Silent", "Lock View"});
         this.moveFix = new ModeProperty("Move Fix", 1, new String[]{"None", "Silent", "Strict"});
-        this.smoothing = new PercentProperty("Smoothing", 0);
+        this.smoothing = new PercentProperty("Smoothing", 100);
         this.angleStep = new IntProperty("Angle Step", 90, 30, 180);
         this.throughWalls = new BooleanProperty("Through Walls", true);
         this.requirePress = new BooleanProperty("Require Press", false);

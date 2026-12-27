@@ -116,7 +116,8 @@
     "myau/mixin/IAccessorMinecraft": {
       "rightClickDelayTimer": "field_71467_ac:I",
       "timer": "field_71428_T:Lnet/minecraft/util/Timer;",
-      "logger": "field_147123_G:Lorg/apache/logging/log4j/Logger;"
+      "logger": "field_147123_G:Lorg/apache/logging/log4j/Logger;",
+      "rightClickMouse": "func_147121_ag()V"
     },
     "myau/mixin/MixinBlockModelRenderer": {
       "renderModel(Lnet/minecraft/world/IBlockAccess;Lnet/minecraft/client/resources/model/IBakedModel;Lnet/minecraft/block/state/IBlockState;Lnet/minecraft/util/BlockPos;Lnet/minecraft/client/renderer/WorldRenderer;Z)Z": "Lnet/minecraft/client/renderer/BlockModelRenderer;func_178267_a(Lnet/minecraft/world/IBlockAccess;Lnet/minecraft/client/resources/model/IBakedModel;Lnet/minecraft/block/state/IBlockState;Lnet/minecraft/util/BlockPos;Lnet/minecraft/client/renderer/WorldRenderer;Z)Z"
@@ -321,7 +322,8 @@
       "myau/mixin/IAccessorMinecraft": {
         "rightClickDelayTimer": "field_71467_ac:I",
         "timer": "field_71428_T:Lnet/minecraft/util/Timer;",
-        "logger": "field_147123_G:Lorg/apache/logging/log4j/Logger;"
+        "logger": "field_147123_G:Lorg/apache/logging/log4j/Logger;",
+        "rightClickMouse": "func_147121_ag()V"
       },
       "myau/mixin/MixinBlockModelRenderer": {
         "renderModel(Lnet/minecraft/world/IBlockAccess;Lnet/minecraft/client/resources/model/IBakedModel;Lnet/minecraft/block/state/IBlockState;Lnet/minecraft/util/BlockPos;Lnet/minecraft/client/renderer/WorldRenderer;Z)Z": "Lnet/minecraft/client/renderer/BlockModelRenderer;func_178267_a(Lnet/minecraft/world/IBlockAccess;Lnet/minecraft/client/resources/model/IBakedModel;Lnet/minecraft/block/state/IBlockState;Lnet/minecraft/util/BlockPos;Lnet/minecraft/client/renderer/WorldRenderer;Z)Z"

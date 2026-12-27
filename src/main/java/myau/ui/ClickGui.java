@@ -8,6 +8,7 @@ import myau.font.UFontRenderer;
 import myau.module.Module;
 import myau.module.modules.*;
 import myau.ui.components.BindComponent;
+import myau.ui.components.ConfigCategoryComponent;
 import myau.ui.components.ModuleComponent;
 import myau.ui.components.CategoryComponent;
 import net.minecraft.client.gui.FontRenderer;
@@ -57,7 +58,6 @@ public class ClickGui extends GuiScreen {
         movementModules.add(Myau.moduleManager.getModule(LongJump.class));
         movementModules.add(Myau.moduleManager.getModule(Sprint.class));
         movementModules.add(Myau.moduleManager.getModule(Jesus.class));
-        movementModules.add(Myau.moduleManager.getModule(Blink.class));
         movementModules.add(Myau.moduleManager.getModule(NoFall.class));
         movementModules.add(Myau.moduleManager.getModule(NoSlow.class));
         movementModules.add(Myau.moduleManager.getModule(KeepSprint.class));
@@ -66,6 +66,7 @@ public class ClickGui extends GuiScreen {
         movementModules.add(Myau.moduleManager.getModule(AntiVoid.class));
         movementModules.add(Myau.moduleManager.getModule(Stasis.class));
         movementModules.add(Myau.moduleManager.getModule(Telly.class));
+        movementModules.add(Myau.moduleManager.getModule(Normalbridge.class));
 
         List<Module> renderModules = new ArrayList<>();
         renderModules.add(Myau.moduleManager.getModule(Animations.class));
@@ -167,6 +168,11 @@ public class ClickGui extends GuiScreen {
         CategoryComponent misc = new CategoryComponent("Misc", miscModules);
         misc.setY(topOffset);
         categoryList.add(misc);
+        topOffset += 20;
+
+        CategoryComponent config = new ConfigCategoryComponent("Config");
+        config.setY(topOffset);
+        categoryList.add(config);
 
         loadPositions();
         for (CategoryComponent cat : categoryList) {
@@ -208,6 +214,13 @@ public class ClickGui extends GuiScreen {
     @Override
     public void initGui() {
         super.initGui();
+        // ClickGui 是单例复用：每次打开都重新扫描 config 目录，
+        // 这样 .config save/load 或手动往文件夹里放 json 后列表能立刻跟上。
+        for (CategoryComponent category : categoryList) {
+            if (category instanceof ConfigCategoryComponent) {
+                ((ConfigCategoryComponent) category).refreshList();
+            }
+        }
     }
 
     @Override
@@ -225,6 +238,17 @@ public class ClickGui extends GuiScreen {
 
             for (Component module : category.getModules()) {
                 module.update(x, y);
+            }
+        }
+
+        // config submenus are drawn after rendering so the scissor clip does not cut them
+        for (CategoryComponent category : categoryList) {
+            if (category instanceof ConfigCategoryComponent) {
+                for (Component c : category.getModules()) {
+                    if (c instanceof myau.ui.components.ConfigComponent) {
+                        ((myau.ui.components.ConfigComponent) c).drawSubmenu();
+                    }
+                }
             }
         }
 
